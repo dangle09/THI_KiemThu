@@ -1,0 +1,15 @@
+[
+  {
+    "CaseName": "Single_Backpack",
+    "Items": [
+      "sauce-labs-backpack"
+    ]
+  },
+  {
+    "CaseName": "Two_Items_Mixed",
+    "Items": [
+      "sauce-labs-backpack",
+      "sauce-labs-bike-light"
+    ]
+  }
+]
