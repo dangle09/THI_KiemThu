@@ -1,15 +1,33 @@
 [
   {
-    "CaseName": "Single_Backpack",
-    "Items": [
-      "sauce-labs-backpack"
-    ]
+    "CaseName": "One_Cheapest_Onesie",
+    "Items": [ "sauce-labs-onesie" ]
+  },
+  {
+    "CaseName": "One_MostExpensive_FleeceJacket",
+    "Items": [ "sauce-labs-fleece-jacket" ]
   },
   {
     "CaseName": "Two_Items_Mixed",
+    "Items": [ "sauce-labs-backpack", "sauce-labs-bike-light" ]
+  },
+  {
+    "CaseName": "Three_Items_Mixed",
+    "Items": [ "sauce-labs-backpack", "sauce-labs-bolt-t-shirt", "sauce-labs-onesie" ]
+  },
+  {
+    "CaseName": "Four_Items_Mixed",
+    "Items": [ "sauce-labs-fleece-jacket", "sauce-labs-backpack", "sauce-labs-bolt-t-shirt", "sauce-labs-bike-light" ]
+  },
+  {
+    "CaseName": "All_Six_Items",
     "Items": [
       "sauce-labs-backpack",
-      "sauce-labs-bike-light"
+      "sauce-labs-bike-light",
+      "sauce-labs-bolt-t-shirt",
+      "sauce-labs-fleece-jacket",
+      "sauce-labs-onesie",
+      "test.allthethings()-t-shirt-(red)"
     ]
   }
 ]
