@@ -15,11 +15,6 @@ public class TestSettings
     public bool Headless { get; set; } = false;
     public int TimeoutSeconds { get; set; } = 10;
     public string WindowSize { get; set; } = "1920,1080";
-    public string Username { get; set; } = "standard_user";
-    public string Password { get; set; } = "secret_sauce";
-    public string FirstName { get; set; } = "Test";
-    public string LastName { get; set; } = "User";
-    public string PostalCode { get; set; } = "10000";
 
     public static TestSettings Load()
     {
