@@ -20,7 +20,7 @@
 - **Page Object Model (POM):** toàn bộ locator đặt `private` bằng CSS selector `[data-test='...']` trong `Pages/`:
   - `BasePage.cs`, `LoginPage.cs`, `InventoryPage.cs`, `CartPage.cs`, `CheckoutInfoPage.cs`, `CheckoutOverviewPage.cs`, `CheckoutCompletePage.cs`
 - **Data-Driven Testing:** `TestData/price_tax_cases.json` gồm **6 tổ hợp** (1 sản phẩm rẻ nhất, 1 sản phẩm đắt nhất, 2, 3, 4 và toàn bộ 6 sản phẩm), nạp qua `PriceTaxCase.LoadCases()` và `[TestCaseSource]`
-- **Parallel & Reporting:** `[Parallelizable(ParallelScope.Fixtures)]`, log `[START]` / `[END]`, xuất báo cáo `.trx`
+- **Parallel & Reporting:** `[Parallelizable(ParallelScope.Fixtures)]`, log `[START]` / `[STEP]` / `[END]`, xuất báo cáo `.trx`, tự động chụp ảnh màn hình vào `screenshots/` khi test FAIL
 - **CI/CD:** GitHub Actions (`.github/workflows/tests.yml`) chạy Chrome Headless khi push / Pull Request vào `main` và upload artifact `test-results-de07`
 
 ## 3. Cấu trúc thư mục
@@ -35,10 +35,11 @@ THI_KiemThu/
     │   ├── PriceTaxCase.cs            # Loader JSON cho [TestCaseSource]
     │   └── price_tax_cases.json       # 6 tổ hợp dữ liệu kiểm thử
     ├── Tests/
-    │   ├── BaseTest.cs                # Khởi tạo ChromeDriver, logging & teardown
-    │   ├── LegacyPriceTaxTests.cs     # Bộ test đã refactor (decimal, thuế 8% AwayFromZero)
-    │   └── AI_Generated_Draft.cs      # Bản code AI đã thẩm định & sửa chuẩn
-    ├── screenshots/                   # Ảnh minh họa kết quả chạy ổn định 3 lần liên tiếp
+    │   ├── BaseTest.cs                # Khởi tạo ChromeDriver, logging & tự chụp ảnh khi FAIL
+    │   ├── LegacyPriceTaxTests.cs     # Bộ test đã refactor (decimal, thuế 8% AwayFromZero, 6 ca JSON)
+    │   ├── AI_Generated_Draft.cs      # Bản code AI đã thẩm định & sửa chuẩn
+    │   └── LoginErrorTests.cs         # 2 test lỗi đăng nhập chạy song song theo fixture
+    ├── screenshots/                   # Ảnh 3 lần xanh liên tiếp & ảnh chụp lỗi khi FAIL
     ├── AI_Audit_Report.md             # Prompt AI, bảng GIỮ/BỎ/SỬA & biên bản bắt lỗi AI
     ├── appsettings.json               # Cấu hình BaseUrl, Browser, Headless, Timeout, tài khoản demo
     └── SauceDemo.Exam.De07.csproj
@@ -90,3 +91,9 @@ Xem đầy đủ prompt, bảng chọn lọc **GIỮ / BỎ / SỬA (8 ca)** và
 - **Lần 3 (`33.9s`, `run-3.trx`):**
   ![Run 3 Part 1](SauceDemo.Exam.De07/screenshots/run3_part1.jpg)
   ![Run 3 Part 2](SauceDemo.Exam.De07/screenshots/run3_part2.jpg)
+
+### Kiểm chứng toàn bộ bộ test Headless sau khi ghép Câu 4
+- `Passed! - Failed: 0, Passed: 9, Skipped: 0, Total: 9, Duration: 33s` (`final-q4-check.trx`) — gồm `LegacyPriceTaxTests` (6 ca JSON), `AI_Generated_PriceTaxDraft` (1 ca) và `LoginErrorTests` (2 ca).
+
+### Ảnh chụp màn hình tự động khi FAIL (Câu 4 — `BaseTest.cs`)
+![Failure Screenshot](SauceDemo.Exam.De07/screenshots/InvalidPassword_ShouldDisplayMismatchError_20261217_125017.png)

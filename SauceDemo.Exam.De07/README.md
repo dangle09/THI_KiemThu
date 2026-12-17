@@ -20,7 +20,7 @@
 - **Page Object Model (POM):** toàn bộ locator đặt `private` bằng CSS selector `[data-test='...']` trong `Pages/`:
   - `BasePage.cs`, `LoginPage.cs`, `InventoryPage.cs`, `CartPage.cs`, `CheckoutInfoPage.cs`, `CheckoutOverviewPage.cs`, `CheckoutCompletePage.cs`
 - **Data-Driven Testing:** `TestData/price_tax_cases.json` gồm **6 tổ hợp** (1 sản phẩm rẻ nhất, 1 sản phẩm đắt nhất, 2, 3, 4 và toàn bộ 6 sản phẩm), nạp qua `PriceTaxCase.LoadCases()` và `[TestCaseSource]`
-- **Parallel & Reporting:** `[Parallelizable(ParallelScope.Fixtures)]`, log `[START]` / `[END]`, xuất báo cáo `.trx`
+- **Parallel & Reporting:** `[Parallelizable(ParallelScope.Fixtures)]`, log `[START]` / `[STEP]` / `[END]`, xuất báo cáo `.trx`, tự động chụp ảnh màn hình vào `screenshots/` khi test FAIL
 - **CI/CD:** GitHub Actions (`../.github/workflows/tests.yml`) chạy Chrome Headless khi push / Pull Request vào `main` và upload artifact `test-results-de07`
 
 ## 3. Hướng dẫn chạy kiểm thử
@@ -66,3 +66,9 @@ Xem đầy đủ prompt, bảng chọn lọc **GIỮ / BỎ / SỬA (8 ca)** và
 - **Lần 3 (`33.9s`, `run-3.trx`):**
   ![Run 3 Part 1](screenshots/run3_part1.jpg)
   ![Run 3 Part 2](screenshots/run3_part2.jpg)
+
+### Kiểm chứng toàn bộ bộ test Headless sau khi ghép Câu 4
+- `Passed! - Failed: 0, Passed: 9, Skipped: 0, Total: 9, Duration: 33s` (`final-q4-check.trx`) — gồm `LegacyPriceTaxTests` (6 ca JSON), `AI_Generated_PriceTaxDraft` (1 ca) và `LoginErrorTests` (2 ca).
+
+### Ảnh chụp màn hình tự động khi FAIL (Câu 4 — `BaseTest.cs`)
+![Failure Screenshot](screenshots/InvalidPassword_ShouldDisplayMismatchError_20261217_125017.png)
