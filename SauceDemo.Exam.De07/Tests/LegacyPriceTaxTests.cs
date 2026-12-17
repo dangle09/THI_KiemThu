@@ -5,6 +5,8 @@ using OpenQA.Selenium.Chrome;
 namespace SauceDemo.Exam.De07.Tests;
 
 // [LEGACY CODE - CẦN TÁI CẤU TRÚC]
+[TestFixture]
+[Parallelizable(ParallelScope.Fixtures)]
 public class LegacyPriceTaxTests
 {
     private IWebDriver _driver = null!;
