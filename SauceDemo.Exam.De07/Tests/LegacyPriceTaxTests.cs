@@ -1,46 +1,55 @@
 using NUnit.Framework;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
+using SauceDemo.Exam.De07.Pages;
+using SauceDemo.Exam.De07.TestData;
 
 namespace SauceDemo.Exam.De07.Tests;
 
-// [LEGACY CODE - CẦN TÁI CẤU TRÚC]
-public class LegacyPriceTaxTests
+[TestFixture]
+[Parallelizable(ParallelScope.Fixtures)]
+public class LegacyPriceTaxTests : BaseTest
 {
-    private IWebDriver _driver = null!;
-
-    [SetUp]
-    public void Setup()
+    [TestCaseSource(typeof(PriceTaxCase), nameof(PriceTaxCase.LoadCases))]
+    public void CheckoutOverview_ShouldCalculateItemTotalTaxAndTotal(PriceTaxCase data)
     {
-        _driver = new ChromeDriver();
-    }
+        var loginPage = new LoginPage(Driver, Settings.TimeoutSeconds);
+        var inventoryPage = new InventoryPage(Driver, Settings.TimeoutSeconds);
+        var cartPage = new CartPage(Driver, Settings.TimeoutSeconds);
+        var stepOnePage = new CheckoutStepOnePage(Driver, Settings.TimeoutSeconds);
+        var overviewPage = new CheckoutOverviewPage(Driver, Settings.TimeoutSeconds);
 
-    [Test]
-    public void CheckTotal_Legacy()
-    {
-        _driver.Navigate().GoToUrl("https://www.saucedemo.com/");
-        _driver.FindElement(By.Id("user-name")).SendKeys("standard_user");
-        _driver.FindElement(By.Id("password")).SendKeys("secret_sauce");
-        _driver.FindElement(By.Id("login-button")).Click();
-        Thread.Sleep(1500);
+        loginPage.Open(Settings.BaseUrl);
+        loginPage.Login(Settings.Username, Settings.Password);
 
-        _driver.FindElement(By.Id("add-to-cart-sauce-labs-backpack")).Click();
-        _driver.FindElement(By.ClassName("shopping_cart_link")).Click();
-        _driver.FindElement(By.Id("checkout")).Click();
-        _driver.FindElement(By.Id("first-name")).SendKeys("Test");
-        _driver.FindElement(By.Id("last-name")).SendKeys("User");
-        _driver.FindElement(By.Id("postal-code")).SendKeys("10000");
-        _driver.FindElement(By.Id("continue")).Click();
-        Thread.Sleep(1500);
+        inventoryPage.WaitLoaded();
+        inventoryPage.AddItems(data.Items);
+        Assert.That(inventoryPage.GetCartBadgeCount(), Is.EqualTo(data.Items.Count));
+        inventoryPage.GoToCart();
 
-        var totalText = _driver.FindElement(By.ClassName("summary_total_label")).Text;
-        Assert.That(totalText, Is.EqualTo("Total: $32.39")); // Hardcode!
-    }
+        cartPage.WaitLoaded();
+        var cartPrices = cartPage.GetItemPrices();
+        cartPage.ClickCheckout();
 
-    [TearDown]
-    public void TearDown()
-    {
-        _driver?.Quit();
-        _driver?.Dispose();
+        stepOnePage.WaitLoaded();
+        stepOnePage.FillCustomerInfoAndContinue(Settings.FirstName, Settings.LastName, Settings.PostalCode);
+
+        overviewPage.WaitLoaded();
+        var expectedItemTotal = cartPrices.Sum();
+        var expectedTax = Math.Round(expectedItemTotal * 0.08m, 2, MidpointRounding.AwayFromZero);
+        var expectedTotal = expectedItemTotal + expectedTax;
+
+        var actualItemTotal = overviewPage.GetItemTotal();
+        var actualTax = overviewPage.GetTax();
+        var actualTotal = overviewPage.GetTotal();
+
+        TestContext.Progress.WriteLine(
+            $"[{data.CaseName}] ItemTotal={actualItemTotal} (exp {expectedItemTotal}), Tax={actualTax} (exp {expectedTax}), Total={actualTotal} (exp {expectedTotal})");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(overviewPage.GetItemPrices().Sum(), Is.EqualTo(expectedItemTotal), "Overview item prices sum mismatch");
+            Assert.That(actualItemTotal, Is.EqualTo(expectedItemTotal), "Item total mismatch");
+            Assert.That(actualTax, Is.EqualTo(expectedTax), "Tax 8% mismatch");
+            Assert.That(actualTotal, Is.EqualTo(expectedTotal), "Total mismatch");
+        });
     }
 }
