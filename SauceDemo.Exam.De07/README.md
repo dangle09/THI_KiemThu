@@ -1,34 +1,68 @@
-# SauceDemo.Exam.De07 — Đề 07: Price & Tax Calculation
+# SauceDemo.Exam.De07 — Đề 07: Kiểm thử Tính toán Tổng tiền & Thuế 8%
 
-> *(Thành viên 4 hoàn thiện README này theo tiêu chuẩn Y10: gắn badge GitHub Actions CI, mô tả dự án, cấu trúc thư mục, hướng dẫn chạy thật sự chạy được, và ảnh minh họa kết quả.)*
+![Automated Tests CI](https://github.com/dangle09/THI_KiemThu/actions/workflows/tests.yml/badge.svg)
 
 ## 1. Giới thiệu
 - **Môn học:** Kiểm thử nâng cao cùng AI (.NET) — FPT Polytechnic
-- **Chủ đề:** Kiểm thử Tính toán Tổng tiền & Thuế 8% tại Checkout Overview
+- **Mã đề:** `DE-07`
+- **Chủ đề:** Kiểm thử Tính toán Tổng tiền (`Item total`), Thuế 8% (`Tax`) và Tổng thanh toán (`Total`) tại Checkout Overview
 - **Trang kiểm thử:** `https://www.saucedemo.com/`
 - **Thành viên nhóm (4 người):**
-  - Thành viên 1 (Architect / POM): ...
-  - Thành viên 2 (Automation & Explicit Wait): ...
-  - Thành viên 3 (Data-Driven, Parallel & Report): ...
-  - Thành viên 4 (AI Audit, Git PR, CI/CD & Docs): ...
+  - **Thành viên 1 (Architect / POM):** `dangle09` (`danglntb02258@gmail.com`)
+  - **Thành viên 2 (Automation, Explicit Wait & CI):** `Giang` (`giangdntb02334@gmail.com`)
+  - **Thành viên 3 (Data-Driven JSON):** Trương Đăng Khoa (`khoatdtb02366@gmail.com`)
+  - **Thành viên 4 (Parallel, Logging & Failure Screenshot):** `BackTong` (`2k7bachlong@gmail.com`)
 
-## 2. Công nghệ sử dụng
-- .NET 8 / C#
-- NUnit 4 + NUnit3TestAdapter
-- Selenium WebDriver 4 + `WebDriverWait`
-- GitHub Actions CI (Chrome Headless)
+## 2. Công nghệ & Kiến trúc
+- **.NET 8 / C#**
+- **NUnit 4.2.2** + **NUnit3TestAdapter 4.6.0**
+- **Selenium WebDriver 4.25.0** + `WebDriverWait` (không sử dụng `Thread.Sleep`)
+- **Page Object Model (POM):** toàn bộ locator đặt `private` bằng CSS selector `[data-test='...']` trong `Pages/`:
+  - `BasePage.cs`, `LoginPage.cs`, `InventoryPage.cs`, `CartPage.cs`, `CheckoutInfoPage.cs`, `CheckoutOverviewPage.cs`, `CheckoutCompletePage.cs`
+- **Data-Driven Testing:** `TestData/price_tax_cases.json` gồm **6 tổ hợp** (1 sản phẩm rẻ nhất, 1 sản phẩm đắt nhất, 2, 3, 4 và toàn bộ 6 sản phẩm), nạp qua `PriceTaxCase.LoadCases()` và `[TestCaseSource]`
+- **Parallel & Reporting:** `[Parallelizable(ParallelScope.Fixtures)]`, log `[START]` / `[END]`, xuất báo cáo `.trx`
+- **CI/CD:** GitHub Actions (`../.github/workflows/tests.yml`) chạy Chrome Headless khi push / Pull Request vào `main` và upload artifact `test-results-de07`
 
-## 3. Cách chạy kiểm thử
-```bash
+## 3. Hướng dẫn chạy kiểm thử
+Yêu cầu: **.NET 8 SDK** và **Google Chrome**.
+
+### Windows PowerShell
+```powershell
 dotnet restore
 dotnet build
 dotnet test --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
+
+# Chạy chế độ Headless giống CI
+$env:HEADLESS="true"; dotnet test --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
 ```
 
-Chạy chế độ Headless giống CI:
+### Linux / macOS / Bash
 ```bash
-HEADLESS=true dotnet test
+dotnet restore
+dotnet build
+HEADLESS=true dotnet test --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
 ```
 
-## 4. Kết quả & Ảnh minh họa
-- *(Chèn ảnh test chạy xanh 3 lần liên tiếp, báo cáo `.trx`, Pull Request đã merge và CI xanh từ thư mục `screenshots/`)*
+### Chạy kiểm chứng ổn định 3 lần liên tiếp (PowerShell)
+```powershell
+1..3 | ForEach-Object { Write-Host "=== LAN $_ ===" -ForegroundColor Green; dotnet test --logger "trx;LogFileName=run-$_.trx" --results-directory ./TestResults }
+```
+
+## 4. Báo cáo thẩm định AI (Câu 5)
+Xem đầy đủ prompt, bảng chọn lọc **GIỮ / BỎ / SỬA (8 ca)** và biên bản bắt lỗi `AI_Generated_Draft.cs` tại [AI_Audit_Report.md](AI_Audit_Report.md).
+
+## 5. Kết quả & Ảnh minh họa
+
+### Hệ thống kiểm thử thực tế (`saucedemo.com`)
+![SauceDemo Inventory](screenshots/saucedemo_inventory.jpg)
+
+### Chứng minh chạy ổn định 3 lần liên tiếp đều XANH (`7/7 Passed, 0 Failed`)
+- **Lần 1 (`40.6s`, `run-1.trx`):**
+  ![Run 1 Part 1](screenshots/run1_part1.jpg)
+  ![Run 1 Part 2](screenshots/run1_part2.jpg)
+- **Lần 2 (`33.9s`, `run-2.trx`):**
+  ![Run 2 Part 1](screenshots/run2_part1.jpg)
+  ![Run 2 Part 2](screenshots/run2_part2.jpg)
+- **Lần 3 (`33.9s`, `run-3.trx`):**
+  ![Run 3 Part 1](screenshots/run3_part1.jpg)
+  ![Run 3 Part 2](screenshots/run3_part2.jpg)
