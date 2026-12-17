@@ -1,6 +1,3 @@
-# TODO (Thành viên 4 - Y9):
-# Hoàn thiện workflow này để tự động chạy test trên GitHub Actions khi push và mở Pull Request vào main.
-# Lưu ý: chạy Chrome headless (HEADLESS=true), xuất file báo cáo .trx và upload artifact.
 name: Automated Tests CI
 
 on:
@@ -12,6 +9,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SauceDemo.Exam.De07
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,4 +33,12 @@ jobs:
           --logger "trx;LogFileName=test-results.trx"
           --results-directory ./TestResults
 
-      # TODO: Thêm bước actions/upload-artifact@v4 để đính kèm TestResults và screenshots khi có lỗi
+      - name: Upload Test Results & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-de07
+          if-no-files-found: warn
+          path: |
+            SauceDemo.Exam.De07/TestResults/
+            SauceDemo.Exam.De07/screenshots/
